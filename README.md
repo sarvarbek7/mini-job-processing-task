@@ -1,98 +1,275 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Job Processing Platform
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A production-ready background job processing platform built with **NestJS**, **TypeScript**, **PostgreSQL**, **TypeORM**, **Redis**, and **BullMQ**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Features
 
-## Description
+- **JWT Authentication** with role-based authorization (ADMIN / USER)
+- **Task Management** — create, list, cancel, reprocess tasks
+- **Idempotency** — duplicate task prevention via `idempotency_key` (DB unique constraint)
+- **Background Processing** — BullMQ workers with configurable concurrency
+- **Retry with Exponential Backoff** — up to 3 attempts (2s → 4s → 8s)
+- **Dead-Letter Queue** — permanently failed tasks moved to `tasks-dead-letter` queue
+- **Rate Limiting** — per-task-type sliding window via Redis (e.g., email: 5/min, report: 2/min)
+- **Scheduling** — delayed task execution via `scheduledAt`
+- **Priority Queue** — high/normal/low mapped to BullMQ numeric priorities
+- **Metrics** — aggregated task stats (ADMIN only)
+- **Swagger/OpenAPI** — full API documentation at `/api`
+- **Docker Compose** — PostgreSQL, Redis, and the app in containers
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+---
 
-## Project setup
+## Quick Start
 
-```bash
-$ npm install
-```
+### Prerequisites
 
-## Compile and run the project
+- Node.js 20+
+- Docker & Docker Compose (for infrastructure)
+
+### 1. Clone & Install
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+git clone <repo-url>
+cd mini-job-processing-task
+npm install
 ```
 
-## Run tests
+### 2. Environment Setup
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cp .env.example .env
+# Edit .env with your settings (defaults work with Docker Compose)
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 3. Start Infrastructure
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+docker compose up -d postgres redis
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### 4. Run Migrations
 
-## Resources
+```bash
+npm run migration:run
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+### 5. Seed Admin User
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+npm run seed:admin
+# Creates: admin@example.com / admin123
+```
 
-## Support
+### 6. Start the Application
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```bash
+npm run start:dev
+```
 
-## Stay in touch
+The API is available at `http://localhost:3000`
+Swagger UI at `http://localhost:3000/api`
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Full Docker Setup (Alternative)
+
+```bash
+docker compose up --build
+```
+
+---
+
+## Architecture
+
+```
+src/
+├── auth/              # Authentication (register, login, JWT strategy)
+├── common/
+│   ├── decorators/    # @Public(), @Roles(), @CurrentUser()
+│   ├── dto/           # Shared DTOs (error, pagination)
+│   ├── enums/         # Role, TaskStatus, TaskPriority
+│   ├── filters/       # Global exception filter
+│   └── guards/        # JwtAuthGuard, RolesGuard
+├── config/            # Database, Redis, JWT, rate-limit configs
+├── health/            # Health check endpoint
+├── metrics/           # Aggregated task metrics (ADMIN)
+├── mock/              # MockService (simulates 2-5s work, ~25% failure)
+├── tasks/             # Task CRUD, BullMQ enqueue
+├── users/             # User entity and service
+├── worker/            # BullMQ processor (retries, rate limiting, DLQ)
+├── migrations/        # TypeORM migrations
+└── seeds/             # Admin seed script
+```
+
+### Request Flow
+
+```
+Client → AuthGuard → RolesGuard → Controller → Service → DB/Queue
+                                                           ↓
+                                              BullMQ Worker (async)
+                                                           ↓
+                                              MockService (simulated work)
+```
+
+---
+
+## API Endpoints
+
+| Method | Path | Auth | Role | Description |
+|--------|------|------|------|-------------|
+| POST | `/auth/register` | No | — | Register a new user |
+| POST | `/auth/login` | No | — | Login, get JWT |
+| POST | `/tasks` | Yes | Any | Create a task |
+| GET | `/tasks` | Yes | Any | List tasks (filtered) |
+| POST | `/tasks/:id/cancel` | Yes | Owner/ADMIN | Cancel a PENDING task |
+| POST | `/tasks/:id/reprocess` | Yes | ADMIN | Reprocess a FAILED task |
+| GET | `/metrics` | Yes | ADMIN | Task metrics |
+| GET | `/health` | No | — | Health check |
+
+---
+
+## curl Examples
+
+### Register
+
+```bash
+curl -X POST http://localhost:3000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email": "user@test.com", "password": "pass123"}'
+```
+
+### Login
+
+```bash
+curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "admin@example.com", "password": "admin123"}'
+```
+
+### Create Task
+
+```bash
+curl -X POST http://localhost:3000/tasks \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <TOKEN>" \
+  -d '{
+    "type": "email",
+    "priority": "high",
+    "payload": {"to": "user@test.com", "subject": "Hello"},
+    "idempotencyKey": "unique-key-001"
+  }'
+```
+
+### Create Scheduled Task
+
+```bash
+curl -X POST http://localhost:3000/tasks \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <TOKEN>" \
+  -d '{
+    "type": "report",
+    "priority": "normal",
+    "payload": {"reportId": 42},
+    "idempotencyKey": "report-42",
+    "scheduledAt": "2025-12-01T10:00:00Z"
+  }'
+```
+
+### List Tasks
+
+```bash
+curl "http://localhost:3000/tasks?status=PENDING&type=email&page=1&limit=10" \
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+### Cancel Task
+
+```bash
+curl -X POST http://localhost:3000/tasks/<TASK_ID>/cancel \
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+### Reprocess Failed Task (ADMIN)
+
+```bash
+curl -X POST http://localhost:3000/tasks/<TASK_ID>/reprocess \
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+### Metrics (ADMIN)
+
+```bash
+curl http://localhost:3000/metrics \
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+---
+
+## Design Decisions & Tradeoffs
+
+### Idempotency
+
+- **Approach**: DB unique constraint on `idempotency_key` + application-level check
+- **Behavior**: If a key already exists, the existing task is returned (HTTP 200 semantics, not 409)
+- **Tradeoff**: Simpler than distributed locks; small race window between check and insert is caught by the DB constraint
+
+### Concurrency / Double-Processing Prevention
+
+- **Approach**: Atomic `UPDATE ... WHERE status IN ('PENDING', 'PROCESSING')` with affected-row check
+- **Why**: No advisory locks or pessimistic locking needed — the conditional UPDATE is race-free
+- **BullMQ concurrency**: Set to 5 — allows parallel processing while DB-level guards prevent duplicates
+
+### Rate Limiting
+
+- **Approach**: Redis sorted-set sliding window (per task type, globally)
+- **Tradeoff**: Global limits protect downstream systems uniformly. Per-user limits would be fairer but add complexity.
+- **Config**: `email` → 5/min, `report` → 2/min (configurable in `src/config/rate-limit.config.ts`)
+- **Behavior**: When rate limit is exceeded, the task is reverted to PENDING and the job retries with backoff
+
+### Retry & Backoff
+
+- **Strategy**: Exponential backoff — base delay 2s → retries at 2s, 4s, 8s
+- **Max attempts**: 3 (configurable per job)
+- **On permanent failure**: Task marked FAILED, job moved to `tasks-dead-letter` queue
+
+### Reprocessing
+
+- **Behavior**: Attempt count is preserved (history matters), status reset to PENDING, re-enqueued
+- **Only FAILED tasks** can be reprocessed
+
+### Priority Mapping
+
+BullMQ uses numeric priority where **lower = higher priority**:
+- `high` → 1
+- `normal` → 5
+- `low` → 10
+
+### Password Hashing
+
+- **bcrypt** with 10 salt rounds (industry standard, good balance of security and performance)
+
+---
+
+## Running Tests
+
+```bash
+npm test
+```
+
+---
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run start:dev` | Start in watch mode |
+| `npm run build` | Build for production |
+| `npm run start:prod` | Start production build |
+| `npm run migration:run` | Run TypeORM migrations |
+| `npm run migration:revert` | Revert last migration |
+| `npm run seed:admin` | Create admin user |
+| `npm test` | Run unit tests |
+
+---
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+UNLICENSED
